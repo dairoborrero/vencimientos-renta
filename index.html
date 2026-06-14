@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Vencimientos Renta 2026 · Para contadores</title>
+<style>
+  :root{
+    --naranja:#E8671A; --naranja-d:#cf5a13; --naranja-soft:#FBE9DC; --gris:#3A3A3A;
+    --gris-50:#F6F5F4; --gris-200:#E4E1DE; --gris-500:#8A8580;
+    --ok:#2E7D52; --err:#B23B3B; --bg:#FAF8F6; --ink:#22201E; --wa:#25D366;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--gris);line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:660px;margin:0 auto;padding:28px 20px 50px;}
+  header{border-bottom:3px solid var(--naranja);padding-bottom:16px;margin-bottom:24px;}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--naranja);font-weight:800;}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.015em;margin-top:5px;color:var(--ink);}
+  h1 span{color:var(--gris-500);font-weight:500;}
+  .sub{font-size:13.5px;color:var(--gris-500);margin-top:7px;}
+  .field{margin-top:18px;}
+  label{display:block;font-size:13px;font-weight:700;margin:0 0 8px;}
+  label small{font-weight:500;color:var(--gris-500);}
+  input[type=text]{width:100%;font-size:18px;padding:13px 16px;border:2px solid var(--gris-200);
+    border-radius:12px;background:#fff;color:var(--gris);outline:none;transition:border-color .15s;}
+  input[type=text].big{font-size:21px;font-weight:700;letter-spacing:.02em;}
+  input[type=text]:focus{border-color:var(--naranja);}
+  .card{margin-top:24px;background:#fff;border:1px solid var(--gris-200);border-radius:16px;overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .card.empty{opacity:.5;}
+  .result-head{padding:22px 22px 18px;background:linear-gradient(180deg,var(--naranja-soft),#fff);}
+  .res-lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--naranja);font-weight:800;}
+  .res-date{font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin-top:4px;}
+  .res-sub{font-size:13px;color:var(--gris-500);margin-top:3px;}
+  .msgbox{padding:18px 22px;border-top:1px solid var(--gris-200);}
+  .msgbox .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-500);font-weight:700;margin-bottom:8px;}
+  .msgtxt{font-size:14.5px;line-height:1.6;white-space:pre-wrap;color:var(--gris);}
+  .actions{display:flex;gap:10px;padding:0 22px 22px;}
+  .copybtn{flex:1;border:none;background:var(--naranja);color:#fff;font-size:15px;font-weight:700;
+    padding:14px;border-radius:12px;cursor:pointer;transition:transform .08s,background .15s;}
+  .copybtn:hover{background:var(--naranja-d);} .copybtn:active{transform:scale(.98);}
+  .copybtn.done{background:var(--ok);}
+  .wabtn{border:2px solid var(--gris-200);background:#fff;color:var(--gris);font-size:15px;font-weight:700;
+    padding:14px 18px;border-radius:12px;cursor:pointer;text-decoration:none;display:flex;align-items:center;}
+  .wabtn:hover{border-color:var(--naranja);color:var(--naranja);}
+  .note{font-size:12px;color:var(--gris-500);margin-top:18px;line-height:1.6;background:var(--gris-50);
+    padding:13px 16px;border-radius:10px;border:1px solid var(--gris-200);}
+  /* Banner acceso directo */
+  .shortcut{margin-top:16px;display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px dashed var(--naranja);
+    border-radius:12px;padding:14px 16px;}
+  .shortcut .ic{font-size:22px;line-height:1;flex-shrink:0;}
+  .shortcut .x{font-size:12.5px;color:var(--gris);line-height:1.55;}
+  .shortcut b{color:var(--naranja);}
+  .shortcut button{margin-top:6px;background:none;border:none;color:var(--naranja);font-weight:700;
+    font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline;}
+  .modal{position:fixed;inset:0;background:rgba(34,32,30,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .modal.open{display:flex;}
+  .modal-box{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:24px;max-height:85vh;overflow:auto;}
+  .modal-box h3{font-size:18px;color:var(--ink);margin-bottom:4px;}
+  .modal-box .tabs{display:flex;gap:8px;margin:14px 0;}
+  .modal-box .tab{flex:1;padding:8px;border:1px solid var(--gris-200);border-radius:9px;text-align:center;
+    font-size:13px;font-weight:700;cursor:pointer;color:var(--gris-500);}
+  .modal-box .tab.act{background:var(--naranja-soft);border-color:var(--naranja);color:var(--naranja);}
+  .modal-box ol{margin:8px 0 0 18px;font-size:13.5px;line-height:1.7;}
+  .modal-box .close{margin-top:18px;width:100%;background:var(--gris);color:#fff;border:none;padding:12px;
+    border-radius:10px;font-weight:700;cursor:pointer;font-size:14px;}
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--gris-500);line-height:1.7;
+    border-top:1px solid var(--gris-200);padding-top:18px;}
+  footer b{color:var(--naranja);font-weight:700;}
+  .social{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+  .social a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;text-decoration:none;
+    color:var(--gris);border:1px solid var(--gris-200);border-radius:999px;padding:7px 14px;transition:.15s;}
+  .social a:hover{border-color:var(--naranja);color:var(--naranja);}
+  .social a.wa:hover{border-color:var(--wa);color:var(--wa);}
+  @media(max-width:480px){.wrap{padding:20px 14px 40px}h1{font-size:22px}.res-date{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Herramienta para contadores</div>
+    <h1>Vencimientos Renta <span>2026</span></h1>
+    <div class="sub">Año gravable 2025 · Personas Naturales · Calendario DIAN</div>
+  </header>
+
+  <div class="field">
+    <label>Tu nombre <small>(aparece como firma en el mensaje)</small></label>
+    <input type="text" id="contador" placeholder="Ej. Dairo Borrero, contador público" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <label>Nombre del cliente <small>(opcional, para el saludo)</small></label>
+    <input type="text" id="cliente" placeholder="Ej. Carlos" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <label>Cédula del cliente</label>
+    <input type="text" class="big" id="ced" inputmode="numeric" placeholder="Ej. 1045744709" autocomplete="off">
+  </div>
+
+  <div class="card empty" id="card">
+    <div class="result-head">
+      <div class="res-lbl">Fecha límite de declaración</div>
+      <div class="res-date" id="date">—</div>
+      <div class="res-sub" id="dsub">Escribe una cédula para calcular</div>
+    </div>
+    <div class="msgbox">
+      <div class="t">Mensaje para tu cliente</div>
+      <div class="msgtxt" id="msg">Aquí aparecerá el texto listo para enviar.</div>
+    </div>
+    <div class="actions">
+      <button class="copybtn" id="copy" disabled>Copiar mensaje</button>
+      <a class="wabtn" id="wa" style="display:none">WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="shortcut">
+    <div class="ic">📲</div>
+    <div class="x">
+      <b>Tenla siempre a mano.</b> Crea un acceso directo en tu celular para abrir esta calculadora con un toque, sin buscarla cada vez.
+      <br><button onclick="openModal()">Ver cómo se hace</button>
+    </div>
+  </div>
+
+  <div class="note">El cálculo se basa en los <b>dos últimos dígitos de la cédula</b> según el calendario oficial de la DIAN para 2026. La fecha mostrada es el <b>plazo máximo</b>; siempre conviene declarar antes.</div>
+
+  <footer>
+    Herramienta cortesía de <b>Dairo Borrero Chávez</b><br>
+    Contador Público Especialista en Impuestos
+    <div class="social">
+      <a href="https://instagram.com/dairo_impuestos" target="_blank" rel="noopener">Instagram @dairo_impuestos</a>
+      <a href="https://tiktok.com/@dairo_impuestos" target="_blank" rel="noopener">TikTok @dairo_impuestos</a>
+      <a class="wa" href="https://wa.me/573014509375" target="_blank" rel="noopener">WhatsApp 301 450 9375</a>
+    </div>
+  </footer>
+</div>
+
+<!-- Modal acceso directo -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>Crear acceso directo</h3>
+    <div style="font-size:13px;color:var(--gris-500)">Elige tu tipo de celular:</div>
+    <div class="tabs">
+      <div class="tab act" id="tab-ios" onclick="switchTab('ios')">iPhone</div>
+      <div class="tab" id="tab-and" onclick="switchTab('and')">Android</div>
+    </div>
+    <div id="steps-ios">
+      <ol>
+        <li>Abre esta página en <b>Safari</b>.</li>
+        <li>Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li>
+        <li>Elige <b>“Agregar a inicio”</b>.</li>
+        <li>Ponle un nombre (ej. “Renta 2026”) y toca <b>Agregar</b>.</li>
+      </ol>
+    </div>
+    <div id="steps-and" style="display:none">
+      <ol>
+        <li>Abre esta página en <b>Chrome</b>.</li>
+        <li>Toca el menú <b>⋮</b> (arriba a la derecha).</li>
+        <li>Elige <b>“Agregar a pantalla principal”</b>.</li>
+        <li>Confirma el nombre y toca <b>Agregar</b>.</li>
+      </ol>
+    </div>
+    <button class="close" onclick="closeModal()">Entendido</button>
+  </div>
+</div>
+
+<script>
+// Calendario DIAN Renta Personas Naturales - vencimiento 2026 (año gravable 2025)
+// Clave: dos últimos dígitos de la cédula -> fecha
+function fechaVencimiento(ced){
+  ced = (ced||"").replace(/[.\s]/g,"").trim();
+  if(!/^\d+$/.test(ced) || ced.length<2) return null;
+  const dd = ced.slice(-2);
+  return CAL[dd] || null;
+}
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const CAL={};
+function setR(lo,hi,y,m,d){ for(let n=lo;n<=hi;n++){ const k=String(n).padStart(2,"0"); CAL[k]={d,m,y}; } }
+// Agosto 2026
+setR(1,2,2026,8,12); setR(3,4,2026,8,13); setR(5,6,2026,8,14); setR(7,8,2026,8,18);
+setR(9,10,2026,8,19); setR(11,12,2026,8,20); setR(13,14,2026,8,21); setR(15,16,2026,8,24);
+setR(17,18,2026,8,25); setR(19,20,2026,8,26); setR(21,22,2026,8,27); setR(23,24,2026,8,28); setR(25,26,2026,8,31);
+// Septiembre 2026
+setR(27,28,2026,9,1); setR(29,30,2026,9,2); setR(31,32,2026,9,3); setR(33,34,2026,9,4);
+setR(35,36,2026,9,7); setR(37,38,2026,9,8); setR(39,40,2026,9,9); setR(41,42,2026,9,10);
+setR(43,44,2026,9,11); setR(45,46,2026,9,14); setR(47,48,2026,9,15); setR(49,50,2026,9,16);
+setR(51,52,2026,9,17); setR(53,54,2026,9,18); setR(55,56,2026,9,21); setR(57,58,2026,9,22);
+setR(59,60,2026,9,23); setR(61,62,2026,9,24); setR(63,64,2026,9,25); setR(65,66,2026,9,28);
+// Octubre 2026
+setR(67,68,2026,10,1); setR(69,70,2026,10,2); setR(71,72,2026,10,5); setR(73,74,2026,10,6);
+setR(75,76,2026,10,7); setR(77,78,2026,10,8); setR(79,80,2026,10,9); setR(81,82,2026,10,13);
+setR(83,84,2026,10,14); setR(85,86,2026,10,15); setR(87,88,2026,10,16); setR(89,90,2026,10,19);
+setR(91,92,2026,10,20); setR(93,94,2026,10,21); setR(95,96,2026,10,22); setR(97,98,2026,10,23);
+CAL["99"]={d:26,m:10,y:2026}; CAL["00"]={d:26,m:10,y:2026};
+
+function fechaLarga(f){ return f.d+" de "+MESES[f.m-1]+" de "+f.y; }
+function fechaCorta(f){ return String(f.d).padStart(2,"0")+"/"+String(f.m).padStart(2,"0")+"/"+f.y; }
+
+const elCed=document.getElementById('ced');
+const elCont=document.getElementById('contador');
+const elCli=document.getElementById('cliente');
+const elDate=document.getElementById('date');
+const elDsub=document.getElementById('dsub');
+const elMsg=document.getElementById('msg');
+const elCopy=document.getElementById('copy');
+const elCard=document.getElementById('card');
+const elWa=document.getElementById('wa');
+let currentMsg="";
+
+function buildMsg(fLarga){
+  const quien = elCont.value.trim()!=="" ? elCont.value.trim() : "tu contador";
+  const cli = elCli.value.trim();
+  const saludo = cli!=="" ? "Buen día "+cli+", " : "Buen día, ";
+  return saludo+"te saluda "+quien+". "
+    +"Te informo que, de acuerdo con los dos últimos dígitos de tu cédula, tu fecha límite para presentar la "
+    +"Declaración de Renta de personas naturales de este año es el "+fLarga+". "
+    +"Con gusto me encargo de prepararla y presentarla. Quedo atento para coordinar los documentos y el proceso.";
+}
+
+function render(){
+  const f=fechaVencimiento(elCed.value);
+  if(!f){
+    elCard.classList.add('empty');
+    elDate.textContent='—';
+    if(elCed.value.replace(/[.\s]/g,'').trim()==='') elDsub.textContent='Escribe una cédula para calcular';
+    else elDsub.textContent='Cédula no válida (escribe al menos los 2 últimos dígitos)';
+    elMsg.textContent='Aquí aparecerá el texto listo para enviar.';
+    elCopy.disabled=true; elWa.style.display='none'; currentMsg="";
+    return;
+  }
+  elCard.classList.remove('empty');
+  const larga=fechaLarga(f);
+  elDate.textContent=larga;
+  elDsub.textContent='Termina en '+elCed.value.replace(/[.\s]/g,'').trim().slice(-2)+' · plazo máximo DIAN';
+  currentMsg=buildMsg(larga);
+  elMsg.textContent=currentMsg;
+  elCopy.disabled=false; elCopy.textContent='Copiar mensaje'; elCopy.className='copybtn';
+  elWa.style.display='flex';
+  elWa.href='https://wa.me/?text='+encodeURIComponent(currentMsg);
+}
+
+elCed.addEventListener('input',render);
+elCont.addEventListener('input',()=>{ if(!elCard.classList.contains('empty')) render(); });
+elCli.addEventListener('input',()=>{ if(!elCard.classList.contains('empty')) render(); });
+
+elCopy.onclick=async()=>{
+  if(!currentMsg)return;
+  try{ await navigator.clipboard.writeText(currentMsg); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=currentMsg; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);}
+  elCopy.textContent='¡Copiado!'; elCopy.classList.add('done');
+  setTimeout(()=>{ elCopy.textContent='Copiar mensaje'; elCopy.classList.remove('done'); },1600);
+};
+
+function openModal(){ document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function switchTab(t){
+  document.getElementById('tab-ios').classList.toggle('act',t==='ios');
+  document.getElementById('tab-and').classList.toggle('act',t==='and');
+  document.getElementById('steps-ios').style.display = t==='ios'?'block':'none';
+  document.getElementById('steps-and').style.display = t==='and'?'block':'none';
+}
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+</script>
+</body>
+</html>
